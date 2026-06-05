@@ -1,0 +1,6 @@
+git --version 
+git config --global user.name "Vitor"
+git config --global user.email "vitorff997@email.com"
+git remote add origin https://github.com/SEU_USUARIO/fazendaos.git
+git branch -M main
+git push -u origin main

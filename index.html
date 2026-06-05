@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FazendaOS — Gestão de Rebanho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">FazendaOS</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">◈</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="animais">
+        <span class="nav-icon">◉</span> Rebanho
+      </a>
+      <a href="#" class="nav-item" data-page="saude">
+        <span class="nav-icon">◎</span> Saúde
+      </a>
+      <a href="#" class="nav-item" data-page="financeiro">
+        <span class="nav-icon">◇</span> Financeiro
+      </a>
+      <a href="#" class="nav-item" data-page="relatorios">
+        <span class="nav-icon">▣</span> Relatórios
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="fazenda-info">
+        <span class="fi-label">Fazenda</span>
+        <span class="fi-name" id="fazenda-nome">Minha Fazenda</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn-primary" id="btn-add-animal" style="display:none" onclick="abrirModal('animal')">+ Novo Animal</button>
+        <button class="btn-primary" id="btn-add-vacina" style="display:none" onclick="abrirModal('vacina')">+ Registrar Vacina</button>
+        <button class="btn-primary" id="btn-add-lancamento" style="display:none" onclick="abrirModal('lancamento')">+ Lançamento</button>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Visão Geral</h1>
+        <p class="page-sub" id="data-hoje"></p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#7EE8A2">
+          <div class="stat-label">Total do Rebanho</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-desc">animais cadastrados</div>
+        </div>
+        <div class="stat-card" style="--accent:#F4C95D">
+          <div class="stat-label">Machos</div>
+          <div class="stat-value" id="stat-machos">0</div>
+          <div class="stat-desc">bois / touros</div>
+        </div>
+        <div class="stat-card" style="--accent:#E07B8F">
+          <div class="stat-label">Fêmeas</div>
+          <div class="stat-value" id="stat-femeas">0</div>
+          <div class="stat-desc">vacas / novilhas</div>
+        </div>
+        <div class="stat-card" style="--accent:#7EB8F4">
+          <div class="stat-label">Alertas de Vacina</div>
+          <div class="stat-value" id="stat-alertas">0</div>
+          <div class="stat-desc">vacinas vencendo em 30 dias</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>Últimos Animais Cadastrados</h3>
+          <div class="mini-list" id="ultimos-animais">
+            <p class="empty-state">Nenhum animal cadastrado ainda.</p>
+          </div>
+        </div>
+        <div class="dash-card">
+          <h3>Próximas Vacinas</h3>
+          <div class="mini-list" id="proximas-vacinas">
+            <p class="empty-state">Nenhuma vacina registrada ainda.</p>
+          </div>
+        </div>
+        <div class="dash-card">
+          <h3>Resumo Financeiro do Mês</h3>
+          <div class="finance-mini" id="finance-mini">
+            <div class="fm-row receita">
+              <span>Receitas</span>
+              <span id="fm-receita">R$ 0,00</span>
+            </div>
+            <div class="fm-row custo">
+              <span>Custos</span>
+              <span id="fm-custo">R$ 0,00</span>
+            </div>
+            <div class="fm-row saldo">
+              <span>Saldo</span>
+              <span id="fm-saldo">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: ANIMAIS -->
+    <div class="page" id="page-animais">
+      <div class="page-header">
+        <h1>Rebanho</h1>
+        <p class="page-sub">Gerencie todos os animais da fazenda</p>
+      </div>
+      <div class="filter-bar">
+        <input type="text" class="search-input" id="search-animais" placeholder="Buscar por brinco ou nome..." oninput="renderAnimais()"/>
+        <select class="select-filter" id="filter-sexo" onchange="renderAnimais()">
+          <option value="">Todos os sexos</option>
+          <option value="Macho">Machos</option>
+          <option value="Fêmea">Fêmeas</option>
+        </select>
+        <select class="select-filter" id="filter-lote" onchange="renderAnimais()">
+          <option value="">Todos os lotes</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="tabela-animais">
+          <thead>
+            <tr>
+              <th>Brinco</th>
+              <th>Nome</th>
+              <th>Raça</th>
+              <th>Sexo</th>
+              <th>Nascimento</th>
+              <th>Lote</th>
+              <th>Peso (kg)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="animais-tbody">
+            <tr><td colspan="8" class="empty-td">Nenhum animal cadastrado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: SAUDE -->
+    <div class="page" id="page-saude">
+      <div class="page-header">
+        <h1>Saúde do Rebanho</h1>
+        <p class="page-sub">Vacinas, tratamentos e histórico sanitário</p>
+      </div>
+      <div class="alertas-box" id="alertas-box" style="display:none">
+        <span class="alerta-icon">⚠</span>
+        <span id="alertas-text"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Animal (Brinco)</th>
+              <th>Tipo de Vacina</th>
+              <th>Data de Aplicação</th>
+              <th>Próxima Dose</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="vacinas-tbody">
+            <tr><td colspan="6" class="empty-td">Nenhuma vacina registrada.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: FINANCEIRO -->
+    <div class="page" id="page-financeiro">
+      <div class="page-header">
+        <h1>Financeiro</h1>
+        <p class="page-sub">Custos, receitas e fluxo de caixa</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#7EE8A2">
+          <div class="stat-label">Receitas (mês)</div>
+          <div class="stat-value" id="fin-receita-mes">R$ 0</div>
+        </div>
+        <div class="stat-card" style="--accent:#E07B8F">
+          <div class="stat-label">Custos (mês)</div>
+          <div class="stat-value" id="fin-custo-mes">R$ 0</div>
+        </div>
+        <div class="stat-card" style="--accent:#F4C95D">
+          <div class="stat-label">Saldo (mês)</div>
+          <div class="stat-value" id="fin-saldo-mes">R$ 0</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <select class="select-filter" id="filter-tipo-lanc" onchange="renderLancamentos()">
+          <option value="">Todos</option>
+          <option value="receita">Receitas</option>
+          <option value="custo">Custos</option>
+        </select>
+        <select class="select-filter" id="filter-categoria" onchange="renderLancamentos()">
+          <option value="">Todas categorias</option>
+          <option value="Venda de gado">Venda de gado</option>
+          <option value="Ração">Ração</option>
+          <option value="Vacina">Vacina</option>
+          <option value="Mão de obra">Mão de obra</option>
+          <option value="Combustível">Combustível</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="lancamentos-tbody">
+            <tr><td colspan="6" class="empty-td">Nenhum lançamento registrado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: RELATORIOS -->
+    <div class="page" id="page-relatorios">
+      <div class="page-header">
+        <h1>Relatórios</h1>
+        <p class="page-sub">Exporte dados e analise o desempenho da fazenda</p>
+      </div>
+      <div class="relatorios-grid">
+        <div class="rel-card" onclick="exportarCSV('animais')">
+          <div class="rel-icon">◉</div>
+          <h3>Exportar Rebanho</h3>
+          <p>Lista completa de animais em CSV</p>
+          <span class="rel-btn">Baixar CSV</span>
+        </div>
+        <div class="rel-card" onclick="exportarCSV('vacinas')">
+          <div class="rel-icon">◎</div>
+          <h3>Exportar Vacinas</h3>
+          <p>Histórico sanitário completo em CSV</p>
+          <span class="rel-btn">Baixar CSV</span>
+        </div>
+        <div class="rel-card" onclick="exportarCSV('financeiro')">
+          <div class="rel-icon">◇</div>
+          <h3>Exportar Financeiro</h3>
+          <p>Todos os lançamentos em CSV</p>
+          <span class="rel-btn">Baixar CSV</span>
+        </div>
+        <div class="rel-card" onclick="gerarResumo()">
+          <div class="rel-icon">▣</div>
+          <h3>Resumo Geral</h3>
+          <p>Relatório completo da fazenda</p>
+          <span class="rel-btn">Ver Resumo</span>
+        </div>
+      </div>
+      <div class="resumo-box" id="resumo-box" style="display:none"></div>
+    </div>
+
+  </main>
+
+  <!-- MODAIS -->
+  <div class="modal-overlay" id="modal-overlay" onclick="fecharModal()"></div>
+
+  <!-- Modal Animal -->
+  <div class="modal" id="modal-animal">
+    <div class="modal-header">
+      <h2 id="modal-animal-title">Novo Animal</h2>
+      <button class="modal-close" onclick="fecharModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="animal-edit-index" value="-1"/>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Brinco / Número *</label>
+          <input type="text" id="animal-brinco" placeholder="Ex: 0042"/>
+        </div>
+        <div class="form-group">
+          <label>Nome (opcional)</label>
+          <input type="text" id="animal-nome" placeholder="Ex: Mimosa"/>
+        </div>
+        <div class="form-group">
+          <label>Raça *</label>
+          <select id="animal-raca">
+            <option value="">Selecione...</option>
+            <option>Nelore</option>
+            <option>Angus</option>
+            <option>Brahman</option>
+            <option>Girolando</option>
+            <option>Zebu</option>
+            <option>Senepol</option>
+            <option>Mestiço</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sexo *</label>
+          <select id="animal-sexo">
+            <option value="">Selecione...</option>
+            <option>Macho</option>
+            <option>Fêmea</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data de Nascimento</label>
+          <input type="date" id="animal-nascimento"/>
+        </div>
+        <div class="form-group">
+          <label>Lote</label>
+          <input type="text" id="animal-lote" placeholder="Ex: Lote A"/>
+        </div>
+        <div class="form-group">
+          <label>Peso Atual (kg)</label>
+          <input type="number" id="animal-peso" placeholder="Ex: 420"/>
+        </div>
+        <div class="form-group">
+          <label>Procedência</label>
+          <input type="text" id="animal-procedencia" placeholder="Ex: Fazenda Vizinha"/>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea id="animal-obs" rows="3" placeholder="Anotações gerais..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarAnimal()">Salvar Animal</button>
+    </div>
+  </div>
+
+  <!-- Modal Vacina -->
+  <div class="modal" id="modal-vacina">
+    <div class="modal-header">
+      <h2>Registrar Vacina</h2>
+      <button class="modal-close" onclick="fecharModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="vacina-edit-index" value="-1"/>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Animal (Brinco) *</label>
+          <select id="vacina-animal">
+            <option value="">Selecione...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Vacina *</label>
+          <select id="vacina-tipo">
+            <option value="">Selecione...</option>
+            <option>Febre Aftosa</option>
+            <option>Brucelose</option>
+            <option>Raiva</option>
+            <option>Clostridioses</option>
+            <option>IBR/BVD</option>
+            <option>Carbúnculo</option>
+            <option>Vermifugação</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data de Aplicação *</label>
+          <input type="date" id="vacina-data"/>
+        </div>
+        <div class="form-group">
+          <label>Próxima Dose</label>
+          <input type="date" id="vacina-proxima"/>
+        </div>
+        <div class="form-group">
+          <label>Responsável</label>
+          <input type="text" id="vacina-responsavel" placeholder="Ex: Veterinário João"/>
+        </div>
+        <div class="form-group">
+          <label>Dose (ml)</label>
+          <input type="number" id="vacina-dose" placeholder="Ex: 5"/>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea id="vacina-obs" rows="2" placeholder="Anotações..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarVacina()">Salvar Vacina</button>
+    </div>
+  </div>
+
+  <!-- Modal Lançamento -->
+  <div class="modal" id="modal-lancamento">
+    <div class="modal-header">
+      <h2>Novo Lançamento</h2>
+      <button class="modal-close" onclick="fecharModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="lanc-edit-index" value="-1"/>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tipo *</label>
+          <select id="lanc-tipo">
+            <option value="">Selecione...</option>
+            <option value="receita">Receita</option>
+            <option value="custo">Custo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select id="lanc-categoria">
+            <option value="">Selecione...</option>
+            <option>Venda de gado</option>
+            <option>Ração</option>
+            <option>Vacina</option>
+            <option>Mão de obra</option>
+            <option>Combustível</option>
+            <option>Outros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data *</label>
+          <input type="date" id="lanc-data"/>
+        </div>
+        <div class="form-group">
+          <label>Valor (R$) *</label>
+          <input type="number" id="lanc-valor" step="0.01" placeholder="Ex: 1500.00"/>
+        </div>
+        <div class="form-group full">
+          <label>Descrição *</label>
+          <input type="text" id="lanc-descricao" placeholder="Ex: Venda de 3 bois para o Frigorífico X"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarLancamento()">Salvar Lançamento</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
